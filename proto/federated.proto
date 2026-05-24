@@ -1,0 +1,104 @@
+syntax = "proto3";
+
+package federated;
+
+service FederatedLearning {
+  rpc RegisterClient(ClientRegistration) returns (ClientRegistrationResponse);
+  rpc SendGradients(GradientPackage) returns (AggregationResponse);
+  rpc GetGlobalModel(ModelRequest) returns (GlobalModel);
+  rpc StartTraining(TrainingInstruction) returns (TrainingAck);
+  rpc GetAggregatorPublicKey(AggregatorInfoRequest) returns (AggregatorPublicKey);
+  rpc GetAggregationProof(AggregationProofRequest) returns (AggregationProof);
+}
+
+message AggregatorInfoRequest {
+  string client_id = 1;
+  string session_id = 2;
+}
+
+message AggregatorPublicKey {
+  bool success = 1;
+  bytes aggregator_public_key = 2;
+  string aggregator_enclave_id = 3;
+  bytes enclave_quote = 4;
+}
+
+message ClientRegistration {
+  string client_id = 1;
+  string enclave_id = 2;
+  bytes enclave_quote = 3;
+}
+
+message ClientRegistrationResponse {
+  bool success = 1;
+  string message = 2;
+  string session_id = 3;
+  bytes server_public_key = 4;
+}
+
+message GradientPackage {
+  string client_id = 1;
+  string session_id = 2;
+  int32 round = 3;
+  bytes encrypted_gradients = 4;
+  bytes encrypted_aes_key = 5;
+  bytes nonce = 6;
+  bytes gradient_hash = 7;
+  int32 sample_count = 8;
+  repeated string layer_names = 9;
+  bytes enclave_signature = 10;
+}
+
+message AggregationResponse {
+  bool success = 1;
+  string message = 2;
+  int32 current_round = 3;
+  bool continue_training = 4;
+}
+
+message ModelRequest {
+  string client_id = 1;
+  string session_id = 2;
+}
+
+message GlobalModel {
+  bool success = 1;
+  int32 round = 2;
+  repeated LayerData layers = 3;
+  bytes model_hash = 4;
+}
+
+message LayerData {
+  string name = 1;
+  bytes weights = 2;
+  bytes biases = 3;
+}
+
+message TrainingInstruction {
+  string client_id = 1;
+  string session_id = 2;
+  int32 round = 3;
+  int32 local_epochs = 4;
+  float learning_rate = 5;
+  int32 batch_size = 6;
+}
+
+message TrainingAck {
+  bool received = 1;
+  string message = 2;
+}
+
+message AggregationProofRequest {
+  string client_id = 1;
+  string session_id = 2;
+  int32 round = 3;
+}
+
+message AggregationProof {
+  bool success = 1;
+  bytes proof_hash = 2;
+  string aggregator_enclave_id = 3;
+  bytes signature = 4;
+  int32 round = 5;
+  int32 client_count = 6;
+}
